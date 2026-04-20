@@ -1,0 +1,1167 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `f8d01093-27c5-4f5b-a795-7eff67d2dccc`  
+> - **Started:** 4/20/2026, 7:02:13 AM  
+> - **Duration:** 1m 12s  
+> - **Exported:** 4/20/2026, 7:03:25 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_fbc4f06e.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_fbc4f06e.txt.**
+
+/tmp/prompt_fbc4f06e.txt
+
+<details>
+<summary>56 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo  (read & edit files here)
+8. - Docker container: bugbash-83abf001  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Date values in JSON responses changed format after upgrading
+12. 
+13. I just upgraded Flask to the latest version and noticed that dates in my API responses are now coming back in a different format than before. I have an endpoint that returns some date-only fields (like birth dates, event dates, etc.) and they used to come back in the standard HTTP date format like `Sun, 05 Jan 1975 00:00:00 GMT`. Now they're suddenly coming back as `1975-01-05` instead.
+14. 
+15. Datetime values with a time component still seem fine — they still come back in the HTTP format. It's only the date-only values that changed.
+16. 
+17. This is breaking my frontend because my JavaScript date parser expects the old format for all date fields. I have a React app that calls `new Date(dateString)` on these values and it was working perfectly before the upgrade.
+18. 
+19. I'm using `jsonify` to return my data, something like:
+20. 
+21. ```python
+22. from datetime import date
+23. return jsonify(event_date=date(2025, 6, 15))
+24. ```
+25. 
+26. I noticed this after upgrading from 3.1.x to the latest dev version. Not sure if maybe a dependency update caused this? I also updated Werkzeug around the same time so maybe it's something on their end with how dates get formatted?
+27. 
+28. This is kind of urgent because our staging environment is showing garbled dates in the admin dashboard now. Any help appreciated.
+29. 
+30. ## Setup (if needed)
+31. ```bash
+32. docker exec bugbash-83abf001 bash -c "cd /repo && pip install -e ."
+33. ```
+34. 
+35. ## Testing
+36. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo are immediately visible
+37. in the container. No sync step is needed.
+38. ```bash
+39. docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+40. ```
+41. 
+42. ## Workflow
+43. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo.
+44.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+45. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+46. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo.
+47. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+48.    docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+49. 5. **Iterate** until all tests pass.
+50. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && git diff` to output the final patch.
+51. 
+52. IMPORTANT:
+53. - Only modify files necessary to fix the bug.
+54. - Do NOT refactor or change unrelated code.
+55. - Ensure ALL existing tests still pass.
+56.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue brief and I’m tracing the JSON serialization path now to isolate where `date` handling diverged from `datetime`.
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "jsonify|JSONProvider|default\\(|http_date|date\\)|datetime",
+  "path": "/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src",
+  "output_mode": "files_with_matches",
+  "glob": "**/*.py"
+}
+```
+
+</details>
+
+<details>
+<summary>13 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/__init__.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/tag.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/app.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/__init__.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/cli.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sessions.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/ctx.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/blueprints.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/helpers.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/app.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/scaffold.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/blueprints.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo
+
+<details>
+<summary>24 matches</summary>
+
+```
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/helpers.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/config.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/logging.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/typing.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/blueprints.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/globals.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/debughelpers.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/wrappers.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/cli.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sessions.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/templating.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/ctx.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/__init__.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/tag.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/app.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/testing.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/views.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/__main__.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/__init__.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/signals.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/app.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/scaffold.py
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/sansio/blueprints.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `bash`
+
+**Run targeted JSON test baseline**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+
+<details>
+<summary>31 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_json.py::test_jsonify_datetime[value1] FAILED
+
+=================================== FAILURES ===================================
+________________________ test_jsonify_datetime[value1] _________________________
+
+app = <Flask 'flask_test'>, client = <FlaskClient <Flask 'flask_test'>>
+value = datetime.date(1975, 1, 5)
+
+    @pytest.mark.parametrize(
+        "value", [datetime.datetime(1973, 3, 11, 6, 30, 45), datetime.date(1975, 1, 5)]
+    )
+    def test_jsonify_datetime(app, client, value):
+        @app.route("/")
+        def index():
+            return flask.jsonify(value=value)
+    
+        r = client.get()
+>       assert r.json["value"] == http_date(value)
+E       AssertionError: assert '1975-01-05' == 'Sun, 05 Jan ... 00:00:00 GMT'
+E         
+E         - Sun, 05 Jan 1975 00:00:00 GMT
+E         + 1975-01-05
+
+tests/test_json.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_json.py::test_jsonify_datetime[value1] - AssertionError: as...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.10s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The failure matches the report exactly: `datetime.date` is bypassing Flask’s HTTP-date serialization while `datetime.datetime` still goes through it. I’m reading the provider implementation and nearby changelog context before patching.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py.**
+
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import dataclasses
+4. import decimal
+5. import json
+6. import typing as t
+7. import uuid
+8. import weakref
+9. from datetime import date
+10. from datetime import datetime
+11. 
+12. from werkzeug.http import http_date
+13. 
+14. if t.TYPE_CHECKING:  # pragma: no cover
+15.     from werkzeug.sansio.response import Response
+16. 
+17.     from ..sansio.app import App
+18. 
+19. 
+20. class JSONProvider:
+21.     """A standard set of JSON operations for an application. Subclasses
+22.     of this can be used to customize JSON behavior or use different
+23.     JSON libraries.
+24. 
+25.     To implement a provider for a specific library, subclass this base
+26.     class and implement at least :meth:`dumps` and :meth:`loads`. All
+27.     other methods have default implementations.
+28. 
+29.     To use a different provider, either subclass ``Flask`` and set
+30.     :attr:`~flask.Flask.json_provider_class` to a provider class, or set
+31.     :attr:`app.json <flask.Flask.json>` to an instance of the class.
+32. 
+33.     :param app: An application instance. This will be stored as a
+34.         :class:`weakref.proxy` on the :attr:`_app` attribute.
+35. 
+36.     .. versionadded:: 2.2
+37.     """
+38. 
+39.     def __init__(self, app: App) -> None:
+40.         self._app: App = weakref.proxy(app)
+41. 
+42.     def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:
+43.         """Serialize data as JSON.
+44. 
+45.         :param obj: The data to serialize.
+46.         :param kwargs: May be passed to the underlying JSON library.
+47.         """
+48.         raise NotImplementedError
+49. 
+50.     def dump(self, obj: t.Any, fp: t.IO[str], **kwargs: t.Any) -> None:
+51.         """Serialize data as JSON and write to a file.
+52. 
+53.         :param obj: The data to serialize.
+54.         :param fp: A file opened for writing text. Should use the UTF-8
+55.             encoding to be valid JSON.
+56.         :param kwargs: May be passed to the underlying JSON library.
+57.         """
+58.         fp.write(self.dumps(obj, **kwargs))
+59. 
+60.     def loads(self, s: str | bytes, **kwargs: t.Any) -> t.Any:
+61.         """Deserialize data as JSON.
+62. 
+63.         :param s: Text or UTF-8 bytes.
+64.         :param kwargs: May be passed to the underlying JSON library.
+65.         """
+66.         raise NotImplementedError
+67. 
+68.     def load(self, fp: t.IO[t.AnyStr], **kwargs: t.Any) -> t.Any:
+69.         """Deserialize data as JSON read from a file.
+70. 
+71.         :param fp: A file opened for reading text or UTF-8 bytes.
+72.         :param kwargs: May be passed to the underlying JSON library.
+73.         """
+74.         return self.loads(fp.read(), **kwargs)
+75. 
+76.     def _prepare_response_obj(
+77.         self, args: tuple[t.Any, ...], kwargs: dict[str, t.Any]
+78.     ) -> t.Any:
+79.         if args and kwargs:
+80.             raise TypeError("app.json.response() takes either args or kwargs, not both")
+81. 
+82.         if not args and not kwargs:
+83.             return None
+84. 
+85.         if len(args) == 1:
+86.             return args[0]
+87. 
+88.         return args or kwargs
+89. 
+90.     def response(self, *args: t.Any, **kwargs: t.Any) -> Response:
+91.         """Serialize the given arguments as JSON, and return a
+92.         :class:`~flask.Response` object with the ``application/json``
+93.         mimetype.
+94. 
+95.         The :func:`~flask.json.jsonify` function calls this method for
+96.         the current application.
+97. 
+98.         Either positional or keyword arguments can be given, not both.
+99.         If no arguments are given, ``None`` is serialized.
+100. 
+101.         :param args: A single value to serialize, or multiple values to
+102.             treat as a list to serialize.
+103.         :param kwargs: Treat as a dict to serialize.
+104.         """
+105.         obj = self._prepare_response_obj(args, kwargs)
+106.         return self._app.response_class(self.dumps(obj), mimetype="application/json")
+107. 
+108. 
+109. def _default(o: t.Any) -> t.Any:
+110.     if isinstance(o, datetime):
+111.         return http_date(o)
+112. 
+113.     if isinstance(o, date):
+114.         return o.isoformat()
+115. 
+116.     if isinstance(o, (decimal.Decimal, uuid.UUID)):
+117.         return str(o)
+118. 
+119.     if dataclasses and dataclasses.is_dataclass(o):
+120.         return dataclasses.asdict(o)  # type: ignore[arg-type]
+121. 
+122.     if hasattr(o, "__html__"):
+123.         return str(o.__html__())
+124. 
+125.     raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+126. 
+127. 
+128. class DefaultJSONProvider(JSONProvider):
+129.     """Provide JSON operations using Python's built-in :mod:`json`
+130.     library. Serializes the following additional data types:
+131. 
+132.     -   :class:`datetime.datetime` and :class:`datetime.date` are
+133.         serialized to :rfc:`822` strings. This is the same as the HTTP
+134.         date format.
+135.     -   :class:`uuid.UUID` is serialized to a string.
+136.     -   :class:`dataclasses.dataclass` is passed to
+137.         :func:`dataclasses.asdict`.
+138.     -   :class:`~markupsafe.Markup` (or any object with a ``__html__``
+139.         method) will call the ``__html__`` method to get a string.
+140.     """
+141. 
+142.     default: t.Callable[[t.Any], t.Any] = staticmethod(_default)
+143.     """Apply this function to any object that :meth:`json.dumps` does
+144.     not know how to serialize. It should return a valid JSON type or
+145.     raise a ``TypeError``.
+146.     """
+147. 
+148.     ensure_ascii = True
+149.     """Replace non-ASCII characters with escape sequences. This may be
+150.     more compatible with some clients, but can be disabled for better
+151.     performance and size.
+152.     """
+153. 
+154.     sort_keys = True
+155.     """Sort the keys in any serialized dicts. This may be useful for
+156.     some caching situations, but can be disabled for better performance.
+157.     When enabled, keys must all be strings, they are not converted
+158.     before sorting.
+159.     """
+160. 
+161.     compact: bool | None = None
+162.     """If ``True``, or ``None`` out of debug mode, the :meth:`response`
+163.     output will not add indentation, newlines, or spaces. If ``False``,
+164.     or ``None`` in debug mode, it will use a non-compact representation.
+165.     """
+166. 
+167.     mimetype = "application/json"
+168.     """The mimetype set in :meth:`response`."""
+169. 
+170.     def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:
+171.         """Serialize data as JSON to a string.
+172. 
+173.         Keyword arguments are passed to :func:`json.dumps`. Sets some
+174.         parameter defaults from the :attr:`default`,
+175.         :attr:`ensure_ascii`, and :attr:`sort_keys` attributes.
+176. 
+177.         :param obj: The data to serialize.
+178.         :param kwargs: Passed to :func:`json.dumps`.
+179.         """
+180.         kwargs.setdefault("default", self.default)
+181.         kwargs.setdefault("ensure_ascii", self.ensure_ascii)
+182.         kwargs.setdefault("sort_keys", self.sort_keys)
+183.         return json.dumps(obj, **kwargs)
+184. 
+185.     def loads(self, s: str | bytes, **kwargs: t.Any) -> t.Any:
+186.         """Deserialize data as JSON from a string or bytes.
+187. 
+188.         :param s: Text or UTF-8 bytes.
+189.         :param kwargs: Passed to :func:`json.loads`.
+190.         """
+191.         return json.loads(s, **kwargs)
+192. 
+193.     def response(self, *args: t.Any, **kwargs: t.Any) -> Response:
+194.         """Serialize the given arguments as JSON, and return a
+195.         :class:`~flask.Response` object with it. The response mimetype
+196.         will be "application/json" and can be changed with
+197.         :attr:`mimetype`.
+198. 
+199.         If :attr:`compact` is ``False`` or debug mode is enabled, the
+200.         output will be formatted to be easier to read.
+201. 
+202.         Either positional or keyword arguments can be given, not both.
+203.         If no arguments are given, ``None`` is serialized.
+204. 
+205.         :param args: A single value to serialize, or multiple values to
+206.             treat as a list to serialize.
+207.         :param kwargs: Treat as a dict to serialize.
+208.         """
+209.         obj = self._prepare_response_obj(args, kwargs)
+210.         dump_args: dict[str, t.Any] = {}
+211. 
+212.         if (self.compact is None and self._app.debug) or self.compact is False:
+213.             dump_args.setdefault("indent", 2)
+214.         else:
+215.             dump_args.setdefault("separators", (",", ":"))
+216. 
+217.         return self._app.response_class(
+218.             f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+219.         )
+220.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/__init__.py.**
+
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/__init__.py
+
+<details>
+<summary>171 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import json as _json
+4. import typing as t
+5. 
+6. from ..globals import current_app
+7. from .provider import _default
+8. 
+9. if t.TYPE_CHECKING:  # pragma: no cover
+10.     from ..wrappers import Response
+11. 
+12. 
+13. def dumps(obj: t.Any, **kwargs: t.Any) -> str:
+14.     """Serialize data as JSON.
+15. 
+16.     If :data:`~flask.current_app` is available, it will use its
+17.     :meth:`app.json.dumps() <flask.json.provider.JSONProvider.dumps>`
+18.     method, otherwise it will use :func:`json.dumps`.
+19. 
+20.     :param obj: The data to serialize.
+21.     :param kwargs: Arguments passed to the ``dumps`` implementation.
+22. 
+23.     .. versionchanged:: 2.3
+24.         The ``app`` parameter was removed.
+25. 
+26.     .. versionchanged:: 2.2
+27.         Calls ``current_app.json.dumps``, allowing an app to override
+28.         the behavior.
+29. 
+30.     .. versionchanged:: 2.0.2
+31.         :class:`decimal.Decimal` is supported by converting to a string.
+32. 
+33.     .. versionchanged:: 2.0
+34.         ``encoding`` will be removed in Flask 2.1.
+35. 
+36.     .. versionchanged:: 1.0.3
+37.         ``app`` can be passed directly, rather than requiring an app
+38.         context for configuration.
+39.     """
+40.     if current_app:
+41.         return current_app.json.dumps(obj, **kwargs)
+42. 
+43.     kwargs.setdefault("default", _default)
+44.     return _json.dumps(obj, **kwargs)
+45. 
+46. 
+47. def dump(obj: t.Any, fp: t.IO[str], **kwargs: t.Any) -> None:
+48.     """Serialize data as JSON and write to a file.
+49. 
+50.     If :data:`~flask.current_app` is available, it will use its
+51.     :meth:`app.json.dump() <flask.json.provider.JSONProvider.dump>`
+52.     method, otherwise it will use :func:`json.dump`.
+53. 
+54.     :param obj: The data to serialize.
+55.     :param fp: A file opened for writing text. Should use the UTF-8
+56.         encoding to be valid JSON.
+57.     :param kwargs: Arguments passed to the ``dump`` implementation.
+58. 
+59.     .. versionchanged:: 2.3
+60.         The ``app`` parameter was removed.
+61. 
+62.     .. versionchanged:: 2.2
+63.         Calls ``current_app.json.dump``, allowing an app to override
+64.         the behavior.
+65. 
+66.     .. versionchanged:: 2.0
+67.         Writing to a binary file, and the ``encoding`` argument, will be
+68.         removed in Flask 2.1.
+69.     """
+70.     if current_app:
+71.         current_app.json.dump(obj, fp, **kwargs)
+72.     else:
+73.         kwargs.setdefault("default", _default)
+74.         _json.dump(obj, fp, **kwargs)
+75. 
+76. 
+77. def loads(s: str | bytes, **kwargs: t.Any) -> t.Any:
+78.     """Deserialize data as JSON.
+79. 
+80.     If :data:`~flask.current_app` is available, it will use its
+81.     :meth:`app.json.loads() <flask.json.provider.JSONProvider.loads>`
+82.     method, otherwise it will use :func:`json.loads`.
+83. 
+84.     :param s: Text or UTF-8 bytes.
+85.     :param kwargs: Arguments passed to the ``loads`` implementation.
+86. 
+87.     .. versionchanged:: 2.3
+88.         The ``app`` parameter was removed.
+89. 
+90.     .. versionchanged:: 2.2
+91.         Calls ``current_app.json.loads``, allowing an app to override
+92.         the behavior.
+93. 
+94.     .. versionchanged:: 2.0
+95.         ``encoding`` will be removed in Flask 2.1. The data must be a
+96.         string or UTF-8 bytes.
+97. 
+98.     .. versionchanged:: 1.0.3
+99.         ``app`` can be passed directly, rather than requiring an app
+100.         context for configuration.
+101.     """
+102.     if current_app:
+103.         return current_app.json.loads(s, **kwargs)
+104. 
+105.     return _json.loads(s, **kwargs)
+106. 
+107. 
+108. def load(fp: t.IO[t.AnyStr], **kwargs: t.Any) -> t.Any:
+109.     """Deserialize data as JSON read from a file.
+110. 
+111.     If :data:`~flask.current_app` is available, it will use its
+112.     :meth:`app.json.load() <flask.json.provider.JSONProvider.load>`
+113.     method, otherwise it will use :func:`json.load`.
+114. 
+115.     :param fp: A file opened for reading text or UTF-8 bytes.
+116.     :param kwargs: Arguments passed to the ``load`` implementation.
+117. 
+118.     .. versionchanged:: 2.3
+119.         The ``app`` parameter was removed.
+120. 
+121.     .. versionchanged:: 2.2
+122.         Calls ``current_app.json.load``, allowing an app to override
+123.         the behavior.
+124. 
+125.     .. versionchanged:: 2.2
+126.         The ``app`` parameter will be removed in Flask 2.3.
+127. 
+128.     .. versionchanged:: 2.0
+129.         ``encoding`` will be removed in Flask 2.1. The file must be text
+130.         mode, or binary mode with UTF-8 bytes.
+131.     """
+132.     if current_app:
+133.         return current_app.json.load(fp, **kwargs)
+134. 
+135.     return _json.load(fp, **kwargs)
+136. 
+137. 
+138. def jsonify(*args: t.Any, **kwargs: t.Any) -> Response:
+139.     """Serialize the given arguments as JSON, and return a
+140.     :class:`~flask.Response` object with the ``application/json``
+141.     mimetype. A dict or list returned from a view will be converted to a
+142.     JSON response automatically without needing to call this.
+143. 
+144.     This requires an active app context, and calls
+145.     :meth:`app.json.response() <flask.json.provider.JSONProvider.response>`.
+146. 
+147.     In debug mode, the output is formatted with indentation to make it
+148.     easier to read. This may also be controlled by the provider.
+149. 
+150.     Either positional or keyword arguments can be given, not both.
+151.     If no arguments are given, ``None`` is serialized.
+152. 
+153.     :param args: A single value to serialize, or multiple values to
+154.         treat as a list to serialize.
+155.     :param kwargs: Treat as a dict to serialize.
+156. 
+157.     .. versionchanged:: 2.2
+158.         Calls ``current_app.json.response``, allowing an app to override
+159.         the behavior.
+160. 
+161.     .. versionchanged:: 2.0.2
+162.         :class:`decimal.Decimal` is supported by converting to a string.
+163. 
+164.     .. versionchanged:: 0.11
+165.         Added support for serializing top-level arrays. This was a
+166.         security risk in ancient browsers. See :ref:`security-json`.
+167. 
+168.     .. versionadded:: 0.2
+169.     """
+170.     return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+171.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst.**
+
+/tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. Version 3.2.0
+2. -------------
+3. 
+4. Unreleased
+5. 
+6. -   Drop support for Python 3.9. :pr:`5730`
+7. -   Remove previously deprecated code: ``__version__``. :pr:`5648`
+8. -   ``RequestContext`` has merged with ``AppContext``. ``RequestContext`` is now
+9.     a deprecated alias. If an app context is already pushed, it is not reused
+10.     when dispatching a request. This greatly simplifies the internal code for tracking
+11.     the active context. :issue:`5639`
+12. -   Many ``Flask`` methods involved in request dispatch now take the current
+13.     ``AppContext`` as the first parameter, instead of using the proxy objects.
+14.     If subclasses were overriding these methods, the old signature is detected,
+15.     shows a deprecation warning, and will continue to work during the
+16.     deprecation period. :issue:`5815`
+17. -   All teardown callbacks are called, even if any raise an error. :pr:`5928`
+18. -   The ``should_ignore_error`` is deprecated. Handle errors as needed in
+19.     teardown handlers instead. :issue:`5816`
+20. -   ``template_filter``, ``template_test``, and ``template_global`` decorators
+21.     can be used without parentheses. :issue:`5729`
+22. -   ``redirect`` returns a ``303`` status code by default instead of ``302``.
+23.     This tells the client to always switch to ``GET``, rather than only
+24.     switching ``POST`` to ``GET``. This preserves the current behavior of
+25.     ``GET`` and ``POST`` redirects, and is also correct for frontend libraries
+26.     such as HTMX. :issue:`5895`
+27. -   ``provide_automatic_options=True`` can be used to enable it for a view when
+28.     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+29. 
+30. 
+31. Version 3.1.3
+32. -------------
+33. 
+34. Released 2026-02-18
+35. 
+36. -   The session is marked as accessed for operations that only access the keys
+37.     but not the values, such as ``in`` and ``len``. :ghsa:`68rp-wp8r-4726`
+38. 
+39. 
+40. Version 3.1.2
+41. -------------
+42. 
+43. Released 2025-08-19
+44. 
+45. -   ``stream_with_context`` does not fail inside async views. :issue:`5774`
+46. -   When using ``follow_redirects`` in the test client, the final state
+47.     of ``session`` is correct. :issue:`5786`
+48. -   Relax type hint for passing bytes IO to ``send_file``. :issue:`5776`
+49. 
+50. 
+51. Version 3.1.1
+52. -------------
+53. 
+54. Released 2025-05-13
+55. 
+56. -   Fix signing key selection order when key rotation is enabled via
+57.     ``SECRET_KEY_FALLBACKS``. :ghsa:`4grg-w6v8-c28g`
+58. -   Fix type hint for ``cli_runner.invoke``. :issue:`5645`
+59. -   ``flask --help`` loads the app and plugins first to make sure all commands
+60.     are shown. :issue:`5673`
+61. -   Mark sans-io base class as being able to handle views that return
+62.     ``AsyncIterable``. This is not accurate for Flask, but makes typing easier
+63.     for Quart. :pr:`5659`
+64. 
+65. 
+66. Version 3.1.0
+67. -------------
+68. 
+69. Released 2024-11-13
+70. 
+71. -   Drop support for Python 3.8. :pr:`5623`
+72. -   Update minimum dependency versions to latest feature releases.
+73.     Werkzeug >= 3.1, ItsDangerous >= 2.2, Blinker >= 1.9. :pr:`5624,5633`
+74. -   Provide a configuration option to control automatic option
+75.     responses. :pr:`5496`
+76. -   ``Flask.open_resource``/``open_instance_resource`` and
+77.     ``Blueprint.open_resource`` take an ``encoding`` parameter to use when
+78.     opening in text mode. It defaults to ``utf-8``. :issue:`5504`
+79. -   ``Request.max_content_length`` can be customized per-request instead of only
+80.     through the ``MAX_CONTENT_LENGTH`` config. Added
+81.     ``MAX_FORM_MEMORY_SIZE`` and ``MAX_FORM_PARTS`` config. Added documentation
+82.     about resource limits to the security page. :issue:`5625`
+83. -   Add support for the ``Partitioned`` cookie attribute (CHIPS), with the
+84.     ``SESSION_COOKIE_PARTITIONED`` config. :issue:`5472`
+85. -   ``-e path`` takes precedence over default ``.env`` and ``.flaskenv`` files.
+86.     ``load_dotenv`` loads default files in addition to a path unless
+87.     ``load_defaults=False`` is passed. :issue:`5628`
+88. -   Support key rotation with the ``SECRET_KEY_FALLBACKS`` config, a list of old
+89.     secret keys that can still be used for unsigning. Extensions will need to
+90.     add support. :issue:`5621`
+91. -   Fix how setting ``host_matching=True`` or ``subdomain_matching=False``
+92.     interacts with ``SERVER_NAME``. Setting ``SERVER_NAME`` no longer restricts
+93.     requests to only that domain. :issue:`5553`
+94. -   ``Request.trusted_hosts`` is checked during routing, and can be set through
+95.     the ``TRUSTED_HOSTS`` config. :issue:`5636`
+96. 
+97. 
+98. Version 3.0.3
+99. -------------
+100. 
+101. Released 2024-04-07
+102. 
+103. -   The default ``hashlib.sha1`` may not be available in FIPS builds. Don't
+104.     access it at import time so the developer has time to change the default.
+105.     :issue:`5448`
+106. -   Don't initialize the ``cli`` attribute in the sansio scaffold, but rather in
+107.     the ``Flask`` concrete class. :pr:`5270`
+108. 
+109. 
+110. Version 3.0.2
+111. -------------
+112. 
+113. Released 2024-02-03
+114. 
+115. -   Correct type for ``jinja_loader`` property. :issue:`5388`
+116. -   Fix error with ``--extra-files`` and ``--exclude-patterns`` CLI options.
+117.     :issue:`5391`
+118. 
+119. 
+120. Version 3.0.1
+121. -------------
+122. 
+123. Released 2024-01-18
+124. 
+125. -   Correct type for ``path`` argument to ``send_file``. :issue:`5336`
+126. -   Fix a typo in an error message for the ``flask run --key`` option. :pr:`5344`
+127. -   Session data is untagged without relying on the built-in ``json.loads``
+128.     ``object_hook``. This allows other JSON providers that don't implement that.
+129.     :issue:`5381`
+130. -   Address more type findings when using mypy strict mode. :pr:`5383`
+131. 
+132. 
+133. Version 3.0.0
+134. -------------
+135. 
+136. Released 2023-09-30
+137. 
+138. -   Remove previously deprecated code. :pr:`5223`
+139. -   Deprecate the ``__version__`` attribute. Use feature detection, or
+140.     ``importlib.metadata.version("flask")``, instead. :issue:`5230`
+141. -   Restructure the code such that the Flask (app) and Blueprint
+142.     classes have Sans-IO bases. :pr:`5127`
+143. -   Allow self as an argument to url_for. :pr:`5264`
+144. -   Require Werkzeug >= 3.0.0.
+145. 
+146. 
+147. Version 2.3.3
+148. -------------
+149. 
+150. Released 2023-08-21
+151. 
+152. -   Python 3.12 compatibility.
+153. -   Require Werkzeug >= 2.3.7.
+154. -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+155. -   Refactor how an app's root and instance paths are determined. :issue:`5160`
+156. 
+157. 
+158. Version 2.3.2
+159. -------------
+160. 
+161. Released 2023-05-01
+162. 
+163. -   Set ``Vary: Cookie`` header when the session is accessed, modified, or refreshed.
+164. -   Update Werkzeug requirement to >=2.3.3 to apply recent bug fixes.
+165.     :ghsa:`m2qf-hxjv-5gpq`
+166. 
+167. 
+168. Version 2.3.1
+169. -------------
+170. 
+171. Released 2023-04-25
+172. 
+173. -   Restore deprecated ``from flask import Markup``. :issue:`5084`
+174. 
+175. 
+176. Version 2.3.0
+177. -------------
+178. 
+179. Released 2023-04-25
+180. 
+181. -   Drop support for Python 3.7. :pr:`5072`
+182. -   Update minimum requirements to the latest versions: Werkzeug>=2.3.0, Jinja2>3.1.2,
+183.     itsdangerous>=2.1.2, click>=8.1.3.
+184. -   Remove previously deprecated code. :pr:`4995`
+185. 
+186.     -   The ``push`` and ``pop`` methods of the deprecated ``_app_ctx_stack`` and
+187.         ``_request_ctx_stack`` objects are removed. ``top`` still exists to give
+188.         extensions more time to update, but it will be removed.
+189.     -   The ``FLASK_ENV`` environment variable, ``ENV`` config key, and ``app.env``
+190.         property are removed.
+191.     -   The ``session_cookie_name``, ``send_file_max_age_default``, ``use_x_sendfile``,
+192.         ``propagate_exceptions``, and ``templates_auto_reload`` properties on ``app``
+193.         are removed.
+194.     -   The ``JSON_AS_ASCII``, ``JSON_SORT_KEYS``, ``JSONIFY_MIMETYPE``, and
+195.         ``JSONIFY_PRETTYPRINT_REGULAR`` config keys are removed.
+196.     -   The ``app.before_first_request`` and ``bp.before_app_first_request`` decorators
+197.         are removed.
+198.     -   ``json_encoder`` and ``json_decoder`` attributes on app and blueprint, and the
+199.         corresponding ``json.JSONEncoder`` and ``JSONDecoder`` classes, are removed.
+200.     -   The ``json.htmlsafe_dumps`` and ``htmlsafe_dump`` functions are removed.
+201.     -   Calling setup methods on blueprints after registration is an error instead of a
+202.         warning. :pr:`4997`
+203. 
+204. -   Importing ``escape`` and ``Markup`` from ``flask`` is deprecated. Import them
+205.     directly from ``markupsafe`` instead. :pr:`4996`
+206. -   The ``app.got_first_request`` property is deprecated. :pr:`4997`
+207. -   The ``locked_cached_property`` decorator is deprecated. Use a lock inside the
+208.     decorated function if locking is needed. :issue:`4993`
+209. -   Signals are always available. ``blinker>=1.6.2`` is a required dependency. The
+210.     ``signals_available`` attribute is deprecated. :issue:`5056`
+211. -   Signals support ``async`` subscriber functions. :pr:`5049`
+212. -   Remove uses of locks that could cause requests to block each other very briefly.
+213.     :issue:`4993`
+214. -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
+215.     :pr:`4947`
+216. -   Ensure subdomains are applied with nested blueprints. :issue:`4834`
+217. -   ``config.from_file`` can use ``text=False`` to indicate that the parser wants a
+218.     binary file instead. :issue:`4989`
+219. -   If a blueprint is created with an empty name it raises a ``ValueError``.
+220.     :issue:`5010`
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### 💬 Copilot
+
+I found the regression point: `date` objects were explicitly switched to `isoformat()` inside Flask’s default JSON provider, while `datetime` still used `http_date()`. I’m restoring the shared HTTP-date behavior and noting it in the unreleased changelog.
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py\n@@\n def _default(o: t.Any) -> t.Any:\n-    if isinstance(o, datetime):\n-        return http_date(o)\n-\n     if isinstance(o, date):\n-        return o.isoformat()\n+        return http_date(o)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/src/flask/json/provider.py
+```
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst\n@@\n -   ``redirect`` returns a ``303`` status code by default instead of ``302``.\n     This tells the client to always switch to ``GET``, rather than only\n     switching ``POST`` to ``GET``. This preserves the current behavior of\n     ``GET`` and ``POST`` redirects, and is also correct for frontend libraries\n     such as HTMX. :issue:`5895`\n -   ``provide_automatic_options=True`` can be used to enable it for a view when\n     it's disabled in config. Previously, only disabling worked. :issue:`5916`\n+-   Fix ``jsonify`` serializing ``datetime.date`` values to ISO 8601 strings\n+    instead of HTTP date strings. :issue:`0000`\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst\n@@\n--   Fix ``jsonify`` serializing ``datetime.date`` values to ISO 8601 strings\n-    instead of HTTP date strings. :issue:`0000`\n+-   Fix ``jsonify`` serializing ``datetime.date`` values to ISO 8601 strings\n+    instead of HTTP date strings.\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo/CHANGES.rst
+```
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `bash`
+
+**Run targeted JSON regression test**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_json.py::test_jsonify_datetime[value1] PASSED
+
+============================== 1 passed in 0.03s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `bash`
+
+**Run JSON test module**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py -q"
+
+```
+...............................                                          [100%]
+31 passed in 0.11s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest -q"
+
+<details>
+<summary>9 lines</summary>
+
+```
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+............................................................s........... [ 58%]
+........................................................................ [ 73%]
+........................................................................ [ 87%]
+............................................................             [100%]
+491 passed, 1 skipped in 2.50s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### 💬 Copilot
+
+The serializer change is behaving like the pre-upgrade behavior again, and the wider suite stayed green. I’m grabbing the final diff now so I can summarize exactly what changed.
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && git --no-pager diff
+
+<details>
+<summary>26 lines</summary>
+
+```diff
+diff --git a/CHANGES.rst b/CHANGES.rst
+index a5fa63f..988cc49 100644
+--- a/CHANGES.rst
++++ b/CHANGES.rst
+@@ -26,6 +26,8 @@ Unreleased
+     such as HTMX. :issue:`5895`
+ -   ``provide_automatic_options=True`` can be used to enable it for a view when
+     it's disabled in config. Previously, only disabling worked. :issue:`5916`
++-   Fix ``jsonify`` serializing ``datetime.date`` values to ISO 8601 strings
++    instead of HTTP date strings.
+ 
+ 
+ Version 3.1.3
+diff --git a/src/flask/json/provider.py b/src/flask/json/provider.py
+index 696844e..6b5b930 100644
+--- a/src/flask/json/provider.py
++++ b/src/flask/json/provider.py
+@@ -107,11 +107,8 @@ class JSONProvider:
+ 
+ 
+ def _default(o: t.Any) -> t.Any:
+-    if isinstance(o, datetime):
+-        return http_date(o)
+-
+     if isinstance(o, date):
+-        return o.isoformat()
++        return http_date(o)
+ 
+     if isinstance(o, (decimal.Decimal, uuid.UUID)):
+         return str(o)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `bash`
+
+**Check changed files**
+
+$ cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && git --no-pager status --short
+
+```
+M CHANGES.rst
+ M src/flask/json/provider.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### 💬 Copilot
+
+Fixed the regression: `jsonify` now serializes `datetime.date` values back to HTTP-date strings instead of ISO `YYYY-MM-DD`.
+
+The root cause was in `src/flask/json/provider.py`, where `date` objects had been routed to `isoformat()` while `datetime` objects still used `http_date()`. I changed the default serializer to send all `date`-based values through `http_date`, restoring the previous Flask behavior, and added an unreleased changelog entry in `CHANGES.rst`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

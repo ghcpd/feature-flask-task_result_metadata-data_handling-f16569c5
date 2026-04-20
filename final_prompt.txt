@@ -1,0 +1,55 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo  (read & edit files here)
+- Docker container: bugbash-83abf001  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Date values in JSON responses changed format after upgrading
+
+I just upgraded Flask to the latest version and noticed that dates in my API responses are now coming back in a different format than before. I have an endpoint that returns some date-only fields (like birth dates, event dates, etc.) and they used to come back in the standard HTTP date format like `Sun, 05 Jan 1975 00:00:00 GMT`. Now they're suddenly coming back as `1975-01-05` instead.
+
+Datetime values with a time component still seem fine — they still come back in the HTTP format. It's only the date-only values that changed.
+
+This is breaking my frontend because my JavaScript date parser expects the old format for all date fields. I have a React app that calls `new Date(dateString)` on these values and it was working perfectly before the upgrade.
+
+I'm using `jsonify` to return my data, something like:
+
+```python
+from datetime import date
+return jsonify(event_date=date(2025, 6, 15))
+```
+
+I noticed this after upgrading from 3.1.x to the latest dev version. Not sure if maybe a dependency update caused this? I also updated Werkzeug around the same time so maybe it's something on their end with how dates get formatted?
+
+This is kind of urgent because our staging environment is showing garbled dates in the admin dashboard now. Any help appreciated.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-83abf001 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-83abf001 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_datetime[value1] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-task_result_metadata-data_handling-f16569c5_gpt-5.4_z6kd2pv9/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
