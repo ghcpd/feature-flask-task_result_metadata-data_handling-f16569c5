@@ -26,6 +26,8 @@ Unreleased
     such as HTMX. :issue:`5895`
 -   ``provide_automatic_options=True`` can be used to enable it for a view when
     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+-   Fix ``jsonify`` serializing ``datetime.date`` values to ISO 8601 strings
+    instead of HTTP date strings.
 
 
 Version 3.1.3
