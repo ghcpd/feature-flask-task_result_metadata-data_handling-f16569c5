@@ -111,7 +111,7 @@ def _default(o: t.Any) -> t.Any:
         return http_date(o)
 
     if isinstance(o, date):
-        return o.isoformat()
+        return http_date(o)
 
     if isinstance(o, (decimal.Decimal, uuid.UUID)):
         return str(o)
